@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCQ Examination Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ================= PORTAL SELECTION ================= -->
+  <div id="selection-screen" class="card central-card">
+    <div class="brand">
+      <h2>MCQ Testing Portal</h2>
+      <p>Select your portal to proceed</p>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="showScreen('host-login-screen')">Host Sign-In</button>
+      <button class="btn btn-secondary" onclick="showScreen('student-login-screen')">Student Sign-In</button>
+    </div>
+  </div>
+
+  <!-- ================= HOST SIGN-IN ================= -->
+  <div id="host-login-screen" class="card central-card hidden">
+    <button class="btn-back" onclick="showScreen('selection-screen')">← Back</button>
+    <h2>Host Portal Sign-In</h2>
+    <div class="form-group">
+      <label>Host Username</label>
+      <input type="text" id="host-user" placeholder="Enter host username">
+    </div>
+    <div class="form-group">
+      <label>Host Password</label>
+      <div class="password-wrapper">
+        <input type="password" id="host-pass" placeholder="Enter host password">
+        <button type="button" class="eye-btn" onclick="togglePasswordVisibility('host-pass', this)" aria-label="Toggle password visibility">👁️</button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="loginHost()">Sign In as Host</button>
+  </div>
+
+  <!-- ================= STUDENT SIGN-IN ================= -->
+  <div id="student-login-screen" class="card central-card hidden">
+    <button class="btn-back" onclick="showScreen('selection-screen')">← Back</button>
+    <h2>Student Portal Sign-In</h2>
+    <div class="form-group">
+      <label>Student Username</label>
+      <input type="text" id="student-user" placeholder="Enter your username">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="password-wrapper">
+        <input type="password" id="student-pass" placeholder="Enter your password">
+        <button type="button" class="eye-btn" onclick="togglePasswordVisibility('student-pass', this)" aria-label="Toggle password visibility">👁️</button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="loginStudent()">Start Examination</button>
+  </div>
+
+  <!-- ================= HOST DASHBOARD ================= -->
+  <div id="host-dashboard" class="container hidden">
+    <header class="navbar">
+      <h1>Host Dashboard</h1>
+      <div>
+        <button class="btn btn-secondary" onclick="exportData()" style="margin-right: 10px;">💾 Export Data (USB)</button>
+        <button class="btn btn-danger" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- USB Data Backup Bar -->
+    <div class="card" style="margin-top: 20px; background-color: #0F172A; display: flex; justify-content: space-between; align-items: center; padding: 15px 30px;">
+      <div>
+        <h4 style="color: #60A5FA; margin-bottom: 3px;">USB Portability Backup</h4>
+        <p style="margin: 0; font-size: 13px;">Moving to another PC? Export your data file to the USB before leaving, then import it on the new PC.</p>
+      </div>
+      <div>
+        <label for="import-file-input" class="btn btn-primary" style="cursor: pointer; display: inline-block; margin: 0;">📁 Import Data File</label>
+        <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importData(event)">
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top: 20px;">
+      <!-- Add Student -->
+      <div class="card">
+        <h3>Add New Student</h3>
+        <div class="form-group">
+          <label>Student Username</label>
+          <input type="text" id="new-student-name" placeholder="Username">
+        </div>
+        <div class="form-group">
+          <label>Student Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="new-student-pass" placeholder="Password">
+            <button type="button" class="eye-btn" onclick="togglePasswordVisibility('new-student-pass', this)" aria-label="Toggle password visibility">👁️</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addStudent()">Register Student</button>
+        
+        <h4 style="margin-top:20px;">Registered Students</h4>
+        <ul id="student-list" class="data-list"></ul>
+      </div>
+
+      <!-- Exam Timer Settings & MCQ Paste Box -->
+      <div class="card">
+        <h3>Exam Settings & MCQs</h3>
+        <div class="form-group">
+          <label>Time per Single MCQ (in seconds)</label>
+          <input type="number" id="setting-time-per-mcq" value="30" min="5" max="300">
+        </div>
+        <button class="btn btn-secondary" style="margin-bottom: 15px;" onclick="saveSettings()">Save Time Setting</button>
+
+        <p style="font-size: 13px; line-height: 1.4; margin-bottom: 8px;">
+          Paste MCQs from Word:
+        </p>
+        <div class="form-group">
+          <textarea id="mcq-paste-box" rows="4" placeholder="Q: What is 2 + 2?
+A) 3
+B) 4
+C) 5
+D) 6
+Correct: B" style="width: 100%; padding: 8px; background-color: #0F172A; border: 1px solid #334155; border-radius: 6px; color: #FFFFFF; font-size: 13px; resize: vertical;"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="importPastedMCQs()">Process & Import MCQs</button>
+        <button class="btn btn-danger" style="margin-top: 10px;" onclick="clearQuestionBank()">Clear All Questions</button>
+      </div>
+    </div>
+
+    <!-- Question Bank & Results -->
+    <div class="grid-2" style="margin-top: 20px;">
+      <div class="card">
+        <h3>Imported Question Bank</h3>
+        <ul id="question-list" class="data-list"></ul>
+      </div>
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h3 style="margin: 0;">Student Test Results</h3>
+          <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="clearAllResults()">Clear All Results</button>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Score</th>
+              <th>Percentage</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="results-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= EXAM SCREEN ================= -->
+  <div id="exam-screen" class="container hidden">
+    <header class="navbar">
+      <h2 id="student-welcome">Welcome, Student</h2>
+      <div style="display: flex; gap: 15px; align-items: center;">
+        <span id="timer-badge" class="badge" style="background-color: #DC2626; font-size: 14px; padding: 8px 15px;">Q.Time: 00:00</span>
+        <button class="btn btn-danger" onclick="logout()">Exit Exam</button>
+      </div>
+    </header>
+
+    <div class="card" style="margin-top: 20px;">
+      <!-- Shrinking Time Progress Bar per Question -->
+      <div class="timer-bar-container">
+        <div id="timer-bar" class="timer-bar"></div>
+      </div>
+
+      <div class="exam-header">
+        <span id="question-counter" class="badge">Question 1</span>
+      </div>
+      <h3 id="question-text" style="margin-top: 15px;">Question goes here...</h3>
+      <div id="options-container" class="options-grid"></div>
+
+      <div class="exam-actions">
+        <button id="prev-btn" class="btn btn-secondary" onclick="navigateQuestion(-1)">Previous</button>
+        <button id="next-btn" class="btn btn-primary" onclick="navigateQuestion(1)">Next</button>
+        <button id="submit-btn" class="btn btn-primary hidden" style="background:#16a34a;" onclick="submitExam()">Submit Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RESULT SCREEN ================= -->
+  <div id="result-screen" class="card central-card hidden">
+    <h2>Test Results</h2>
+    <div class="result-box">
+      <h1 id="res-score">0 / 0</h1>
+      <h3 id="res-percentage">0%</h3>
+      <p id="res-status" style="font-weight: 600; margin-top: 10px;"></p>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="showScreen('selection-screen')">Back to Main Screen</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
